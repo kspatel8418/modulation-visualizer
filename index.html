@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Modulation Visualizer</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+
+<body style="font-family: Arial; text-align: center;">
+
+<h2>Digital Modulation Visualizer</h2>
+
+<label>Modulation Type:</label>
+<select id="modType" onchange="updateSignal()">
+  <option value="ASK">ASK</option>
+  <option value="FSK">FSK</option>
+  <option value="PSK">PSK</option>
+</select>
+
+<br><br>
+
+<label>Bit Rate:</label>
+<input type="range" id="bitrate" min="1" max="10" value="5" onchange="updateSignal()">
+<span id="bitrateVal">5</span> bits/sec
+
+<canvas id="chart" width="800" height="400"></canvas>
+
+<script>
+let chart;
+
+function generateSignal(type, bitrate) {
+  let data = [];
+  let labels = [];
+  let t = 0;
+
+  for (let i = 0; i < 100; i++) {
+    let bit = Math.random() > 0.5 ? 1 : 0;
+
+    for (let j = 0; j < 20; j++) {
+      let value;
+
+      if (type === "ASK") {
+        value = bit * Math.sin(2 * Math.PI * t);
+      } 
+      else if (type === "FSK") {
+        let freq = bit ? 5 : 2;
+        value = Math.sin(2 * Math.PI * freq * t);
+      } 
+      else if (type === "PSK") {
+        value = Math.sin(2 * Math.PI * t + (bit ? 0 : Math.PI));
+      }
+
+      data.push(value);
+      labels.push(t.toFixed(2));
+      t += 0.02;
+    }
+  }
+
+  return { labels, data };
+}
+
+function updateSignal() {
+  let type = document.getElementById("modType").value;
+  let bitrate = document.getElementById("bitrate").value;
+  document.getElementById("bitrateVal").innerText = bitrate;
+
+  let result = generateSignal(type, bitrate);
+
+  if (chart) chart.destroy();
+
+  chart = new Chart(document.getElementById("chart"), {
+    type: 'line',
+    data: {
+      labels: result.labels,
+      datasets: [{
+        label: type + " Signal",
+        data: result.data,
+        borderWidth: 1,
+        fill: false
+      }]
+    },
+    options: {
+      scales: {
+        x: { title: { display: true, text: "Time" }},
+        y: { title: { display: true, text: "Amplitude" }}
+      }
+    }
+  });
+}
+
+updateSignal();
+</script>
+
+</body>
+</html>
